@@ -1,0 +1,26 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  debug-checked-iterators:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Configure Debug
+      run: |
+        cmake -S . -B build-debug -A x64 `
+          -DNMS_BUILD_TESTS=ON `
+          -DNMS_BUILD_DEMO=OFF `
+          -DNMS_BUILD_BENCHMARKS=OFF
+
+    - name: Build Debug
+      run: cmake --build build-debug --config Debug --parallel
+
+    - name: Test Debug
+      run: ctest --test-dir build-debug -C Debug --output-on-failure

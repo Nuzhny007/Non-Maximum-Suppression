@@ -7,7 +7,7 @@ on:
     branches: [ "master" ]
 
 jobs:
-  build-linux:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -17,13 +17,41 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y libopencv-dev cmake g++
 
-    - name: Configure CMake
+    - name: Configure
       run: |
-        mkdir -p build
-        cd build
-        cmake ..
+        cmake -S . -B build \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DNMS_BUILD_TESTS=ON \
+          -DNMS_BUILD_DEMO=ON \
+          -DNMS_BUILD_BENCHMARKS=ON
 
     - name: Build
-      working-directory: build
-      run: make
+      run: cmake --build build --parallel
 
+    - name: Test
+      run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install compiler and CMake
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake g++
+
+    - name: Configure with ASan and UBSan
+      run: |
+        cmake -S . -B build-sanitize \
+          -DCMAKE_BUILD_TYPE=Debug \
+          -DNMS_BUILD_TESTS=ON \
+          -DNMS_BUILD_DEMO=OFF \
+          -DNMS_BUILD_BENCHMARKS=OFF \
+          -DNMS_ENABLE_SANITIZERS=ON
+
+    - name: Build
+      run: cmake --build build-sanitize --parallel
+
+    - name: Test
+      run: ctest --test-dir build-sanitize --output-on-failure

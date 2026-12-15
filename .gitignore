@@ -1,0 +1,7 @@
+build/
+build-*/
+cmake-build-*/
+*.user
+*.suo
+*.VC.db
+.vs/

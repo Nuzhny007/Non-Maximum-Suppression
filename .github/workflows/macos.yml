@@ -17,13 +17,16 @@ jobs:
         brew update
         brew install opencv cmake
 
-    - name: Configure CMake
+    - name: Configure
       run: |
-        mkdir -p build
-        cd build
-        cmake ..
+        cmake -S . -B build \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_PREFIX_PATH="$(brew --prefix opencv)" \
+          -DNMS_BUILD_TESTS=ON \
+          -DNMS_BUILD_DEMO=ON
 
     - name: Build
-      working-directory: build
-      run: make
+      run: cmake --build build --parallel
 
+    - name: Test
+      run: ctest --test-dir build --output-on-failure
